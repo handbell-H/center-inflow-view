@@ -13,6 +13,7 @@
   --bg: #f2f4f6; --panel: #ffffff; --fg: #17212b; --muted: #5a6672; --line: #cfd6dd; --row: #eef2f5;
   --sea: #d9e3ea; --land: #f7f6f2; --sido: #9aa6b1; --sgg: #d3d9de; --other: #9aa3ab;
   --kt: #1d5fc4; --kcb: #c25e10; --cmp: #17212b;
+  --b60: #6250d6; --b50: #008300; /* 겹쳐 보는 통근권 경계 자족도 60·50% */
   --dom-in: #56b4e9; --dom-eq: #d6d4ce; --dom-out: #e87ba4; /* 우세지도 유입(하늘) · 균형 · 유출(분홍) */
   --dom-int: #1baf7a; --dom-ext: #6250d6; /* 내부(초록) · 외부(보라) */
   --dom-in-int: #5cb8ea; --dom-in-ext: #1d64a0; --dom-out-int: #e06a98; --dom-out-ext: #b02d65; /* 둘 다: 2×2 겹침 */
@@ -23,12 +24,14 @@
   --sea: #0b1116; --land: #19212a; --sido: #4d5b69; --sgg: #26313c; --other: #66717c;
   --dom-in: #3597cf; --dom-eq: #45443f; --dom-out: #d55181;
   --dom-int: #199e70; --dom-ext: #9085e9; --dom-in-int: #4a9bd2; --dom-in-ext: #2766a6; --dom-out-int: #d8669a; --dom-out-ext: #a33266;
+  --b60: #9085e9; --b50: #3ca83c;
   --kt: #6ea6ff; --kcb: #f0a35a; --cmp: #e5ebf1; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #0e1318; --panel: #151c24; --fg: #e5ebf1; --muted: #93a0ad; --line: #2b3744; --row: #1c2630;
   --sea: #0b1116; --land: #19212a; --sido: #4d5b69; --sgg: #26313c; --other: #66717c;
   --dom-in: #3597cf; --dom-eq: #45443f; --dom-out: #d55181;
   --dom-int: #199e70; --dom-ext: #9085e9; --dom-in-int: #4a9bd2; --dom-in-ext: #2766a6; --dom-out-int: #d8669a; --dom-out-ext: #a33266;
+  --b60: #9085e9; --b50: #3ca83c;
   --kt: #6ea6ff; --kcb: #f0a35a; --cmp: #e5ebf1; color-scheme: dark }
 html, body { height: 100%; }
 [hidden] { display: none !important; }
@@ -120,6 +123,7 @@ dialog form { text-align: right; }
 .opts { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; font-size: 12px; color: var(--muted); }
 .chk { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--fg); cursor: pointer; }
 .chk input { accent-color: var(--ds); margin: 0; }
+.bsw { display: inline-block; width: 16px; height: 0; border-top: 2px dashed; }
 .list { display: flex; flex-direction: column; flex: 1; min-height: 160px; }
 .lhead { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 0 4px 5px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .list ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; border-top: 1px solid var(--line); }
@@ -290,6 +294,8 @@ tfoot td { position: sticky; bottom: 0; background: var(--panel); font-weight: 6
       <label class="chk" for="anim"><input id="anim" type="checkbox"> 흐름 애니메이션</label>
       <label class="chk" for="proj-on"><input id="proj-on" type="checkbox"> 국토공간대전환 프로젝트</label>
       <label class="chk" for="hub-on" title="국토공간거점지도 2025 — 1km 격자 중심지 유형 (주변부 제외)"><input id="hub-on" type="checkbox"> 국토공간거점지도</label>
+      <label class="chk" for="bnd-t60" title="자족도 60% 기준 통근권 경계 (점선, 확대하면 이름) — 여러 시군이 묶인 통근권 안이 낮은 기준에서 어떻게 갈리는지"><input id="bnd-t60" type="checkbox"><span class="bsw" style="border-color: var(--b60)"></span>통근권 경계 자족도 60%</label>
+      <label class="chk" for="bnd-t50" title="자족도 50% 기준 통근권 경계 (점선, 확대하면 이름) — 여러 시군이 묶인 통근권 안이 낮은 기준에서 어떻게 갈리는지"><input id="bnd-t50" type="checkbox"><span class="bsw" style="border-color: var(--b50)"></span>통근권 경계 자족도 50%</label>
     </div>
     <div class="basectl">
       <div class="seg sm" role="group" aria-label="배경">
@@ -359,7 +365,7 @@ tfoot td { position: sticky; bottom: 0; background: var(--panel); font-weight: 6
   </section>
 </div>
 
-<script>window.__site={"salt": "hrFHBvk1JtbLC9/TY4t+8g==", "iter": 600000, "ver": "dcb90f268e70", "check": "f3aun46uZFl9hdm6jQej2y5ObhV0efh+pX1Aa/3GMbMOD4hB+h3W1QLmGbfoJ6NUxk9Zww=="}</script>
+<script>window.__site={"salt": "hrFHBvk1JtbLC9/TY4t+8g==", "iter": 600000, "ver": "380b6dc5267b", "check": "jwk8L5/yP4Z49VEppcmScA3PBoadU+vQhXN0QE+Ly5LPQKCbmXhqrw8oGRMysiHWa1Xf1A=="}</script>
 <style>
 #gate { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--bg); }
 #gate form { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 24px; width: min(340px, calc(100% - 32px)); box-sizing: border-box; display: grid; gap: 12px; }
@@ -501,7 +507,8 @@ let hubCells = null;
 const baseKind = () => (state.base === "tile" && !state.tilesOK ? "plain" : state.base);
 const ARROW = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><path d='M2 6 L64 32 L2 58 L14 32 Z' fill='#fff'/></svg>");
 const state = { yr: "", projOn: false, proj: null, poff: new Set(), projData: null, ds: "kt", dir: "in", ot: "all", kind: "pc", part: null, rid: null, thr: { ...DEFAULT_THR }, flows: {}, hoverO: null, focusO: null,
-  anim: !matchMedia("(prefers-reduced-motion: reduce)").matches, bm: "flow", base: "tile", adm: false, tilesOK: false, zoom: 6.2, t: 0, dmode: "region", domAll: false, cline: true, dv: "io", lv: "sg", hub: false, cv: "line" };
+  anim: !matchMedia("(prefers-reduced-motion: reduce)").matches, bm: "flow", base: "tile", adm: false, tilesOK: false, zoom: 6.2, t: 0, dmode: "region", domAll: false, cline: true, dv: "io", lv: "sg", hub: false, cv: "line", bnd: { t60: false, t50: false } };
+const B = {}; // 겹쳐 보는 통근권 경계 (bnd/t60·t50, 켤 때 읽음)
 const fac = (ds = state.ds) => (ds === "kt" ? KT_F : 1);
 const unit = () => (state.ds === "cmp" ? "%" : state.ds === "kt" ? "통행" : "명");
 const short = (n) => n.replace(/생활권$/, "권"); // 서울·광명생활권 → 서울·광명권
@@ -798,6 +805,7 @@ function wire() {
     if (was) { const [x, y] = state.anchor ?? [was.cx, was.cy]; state.rid = null; await select(RID[Z[nearestGrid(x, y)] >> 1], true); syncControls(); renderList(); return; }
     reset();
   });
+  for (const k of ["t60", "t50"]) $(`bnd-${k}`).addEventListener("change", async (e) => { state.bnd[k] = e.target.checked; if (state.bnd[k]) B[k] ??= await load(`bnd/${k}`); draw(); });
   $("hub-on").addEventListener("change", async (e) => { state.hub = e.target.checked; if (state.hub) GT ??= await load("gtype"); syncControls(); draw(); });
   on("base", async (v) => { state.base = v; if (baseKind() === "plain") await ensureVec(); syncControls(); draw(); });
   $("adm").addEventListener("click", async () => { state.adm = !state.adm; if (state.adm) await ensureVec(); syncControls(); draw(); });
@@ -1101,7 +1109,7 @@ function rebuildInner() {
 function rebuild() {
   const pal = CAT[isDark() ? "dark" : "light"];
   D.C = { fg: rgb(css("--fg")), panel: rgb(css("--panel")), muted: rgb(css("--muted")), other: rgb(css("--other")),
-    kt: rgb(css("--kt")), kcb: rgb(css("--kcb")), land: rgb(css("--land")), sido: rgb(css("--sido")), sgg: rgb(css("--sgg")),
+    kt: rgb(css("--kt")), kcb: rgb(css("--kcb")), land: rgb(css("--land")), sido: rgb(css("--sido")), sgg: rgb(css("--sgg")), t60: rgb(css("--b60")), t50: rgb(css("--b50")),
     dom: Object.fromEntries(Object.keys(KEYN).map((k) => [k, rgb(css(`--dom-${k}`))])) };
   D.theme = isDark() ? "dark" : "light";
   if (!state.rid) { D.list = []; D.dots = []; D.byO = new Map(); applyThreshold(); return; }
@@ -1236,8 +1244,9 @@ function layers() {
     getLineWidth: (f) => f.properties.rid === sel ? 2.5 : other(f) && !dom ? 1.4 : 0.6,
     lineWidthUnits: "pixels", autoHighlight: true, highlightColor: A(C.fg, 24),
     updateTriggers: { getFillColor: trig, getLineColor: trig, getLineWidth: trig } }));
-  if (domL && !state.domAll) out.push(domL, new deck.GeoJsonLayer({ id: "sel-line", data: [regionBy[sel]], filled: false, stroked: true,
-    getLineColor: C.fg, getLineWidth: 2.5, lineWidthUnits: "pixels", updateTriggers: { getLineColor: D.theme } })); // 격자에 가린 고른 생활권 경계
+  const selLine = () => new deck.GeoJsonLayer({ id: "sel-line", data: [regionBy[sel]], filled: false, stroked: true,
+    getLineColor: C.fg, getLineWidth: 2.5, lineWidthUnits: "pixels", updateTriggers: { getLineColor: D.theme } });
+  if (domL && !state.domAll) out.push(domL, selLine()); // 격자에 가린 고른 생활권 경계
 
   // 선택 생활권의 주변부 1km 격자 — 충북 대시보드처럼 옅은 회색 칸 + 가는 경계선 (중심지는 아래 덩어리로 진하게)
   if (sel && !dom) out.push(new deck.PolygonLayer({ id: "cells", data: cellsOf(sel, !ctrOn()), getPolygon: (c) => c, filled: true, stroked: true,
@@ -1248,6 +1257,24 @@ function layers() {
   if (vec && state.adm) for (const [id, w] of [["sgg", 0.9], ["sido", 1.8]]) {
     out.push(new deck.GeoJsonLayer({ id: `adm-${id}-halo`, data: vec[id], filled: false, stroked: true, getLineColor: [255, 255, 255, 140], getLineWidth: w + 2, lineWidthUnits: "pixels" }));
     out.push(new deck.GeoJsonLayer({ id: `adm-${id}`, data: vec[id], filled: false, stroked: true, getLineColor: [17, 17, 17, 235], getLineWidth: w, lineWidthUnits: "pixels" }));
+  }
+
+  // 낮은 자족도 통근권 경계 겹쳐 보기 (박사님 수정 요청 #5): 점선 + 밝은 테두리, 확대하면 이름.
+  // 60% 선을 위에 — 두 기준이 같이 쓰는 경계는 보라 긴 점선(틈에 초록), 초록 짧은 점선만 있으면 50% 에서 더 갈린 곳.
+  // 둘 다 켜면 60% 와 같은 이름(같은 권역)의 50% 이름은 빼고, 나머지는 한 줄 아래로
+  const both = !!(state.bnd.t60 && B.t60 && state.bnd.t50 && B.t50);
+  if (both) B.t50only ??= (() => { const s = new Set(B.t60.names.map((l) => l[0])); return B.t50.names.filter((l) => !s.has(l[0])); })();
+  for (const [k, dash] of [["t50", [3, 3]], ["t60", [8, 4]]]) if (state.bnd[k] && B[k]) {
+    out.push(new deck.GeoJsonLayer({ id: `bnd-${k}-halo`, data: B[k], filled: false, stroked: true, getLineColor: A(C.panel, 150), getLineWidth: 4.5, lineWidthUnits: "pixels", updateTriggers: { getLineColor: D.theme } }),
+      new deck.GeoJsonLayer({ id: `bnd-${k}`, data: B[k], filled: false, stroked: true, getLineColor: C[k], getLineWidth: 2.6, lineWidthUnits: "pixels",
+        getDashArray: dash, dashJustified: true, extensions: [new deck.PathStyleExtension({ dash: true })], updateTriggers: { getLineColor: D.theme } }));
+  }
+  if (sel && !dom && (state.bnd.t60 || state.bnd.t50)) out.push(selLine()); // 점선에 덮인 고른 생활권 경계를 위로
+  if (state.zoom >= 8) for (const k of ["t60", "t50"]) if (state.bnd[k] && B[k]) {
+    out.push(new deck.TextLayer({ id: `bnd-${k}-name`, data: k === "t50" && both ? B.t50only : B[k].names, characterSet: "auto",
+      getText: (l) => short(l[0]), getPosition: (l) => [l[1], l[2]], getPixelOffset: [0, k === "t50" && both ? 15 : 0],
+      getSize: 12, getColor: C[k], fontFamily: "KoPubWorld Dotum, Malgun Gothic, sans-serif", fontWeight: 700,
+      fontSettings: { sdf: true }, outlineWidth: 3, outlineColor: A(C.panel, 230), updateTriggers: { getColor: D.theme, getPixelOffset: both, outlineColor: D.theme } }));
   }
 
   { // 한글 지명 (시도, 확대하면 시군구)
