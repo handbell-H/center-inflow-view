@@ -110,7 +110,7 @@ dialog form { text-align: right; }
 .memo-new button { justify-self: end; }
 .memo-list { list-style: none; margin: 0 0 12px; padding: 0; max-height: 46vh; overflow: auto; border-top: 1px solid var(--line); }
 .memo-list li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
-.memo-list li.closed { color: var(--muted); }
+.memo-list li.done { color: var(--muted); }
 .memo-list .mh { display: flex; gap: 8px; align-items: baseline; }
 .memo-list .mh small { color: var(--muted); margin-right: auto; }
 .memo-list p { margin: 4px 0 0; white-space: pre-wrap; }
@@ -189,7 +189,6 @@ tfoot td { position: sticky; bottom: 0; background: var(--panel); font-weight: 6
   <aside>
     <header>
       <h1>대한민국 통근권과 출근흐름</h1>
-      <p class="sub" id="sub"></p>
     </header>
 
     <section id="sel" hidden>
@@ -209,7 +208,7 @@ tfoot td { position: sticky; bottom: 0; background: var(--panel); font-weight: 6
 
     <section>
       <h3 class="label">데이터</h3>
-      <p class="dsrc" title="국가교통DB 통행 OD 출근 · 화·수·목 07~09시 직장 도착 · 하루 평균">KT 출근 통행 <small>07~09시 하루 평균</small></p>
+      <p class="dsrc" title="국가교통DB 통행 OD 출근 · 화·수·목 07~09시 직장 도착 · 하루 평균">국가교통DB 빅데이터 1km 해상도 OD 통계</p>
       <div class="seg sm" id="yr" role="group" aria-label="연도" title="생활권·중심지는 두 연도 모두 2025 그대로">
         <button data-yr="prev" aria-pressed="false"></button>
         <button data-yr="" aria-pressed="true"></button>
@@ -337,7 +336,7 @@ tfoot td { position: sticky; bottom: 0; background: var(--panel); font-weight: 6
 
   <dialog id="memo-d" aria-labelledby="memo-h">
     <h2 id="memo-h">수정 요청</h2>
-    <p class="sub">이 사이트 비밀번호를 가진 사람만 보고 씁니다. 처리하면 "처리됨"으로 바꿔 주세요</p>
+    <p class="sub">이 사이트 비밀번호를 가진 사람만 보고 씁니다. 대기 → 읽음 → 반영됨 순으로 바꿔 주세요</p>
     <form id="memo-f" class="memo-new">
       <div><input id="memo-who" placeholder="작성자" aria-label="작성자" required><input id="memo-where" placeholder="생활권·화면" aria-label="생활권·화면"></div>
       <textarea id="memo-txt" rows="3" placeholder="수정할 내용" aria-label="수정할 내용" required></textarea>
@@ -359,7 +358,7 @@ tfoot td { position: sticky; bottom: 0; background: var(--panel); font-weight: 6
   </section>
 </div>
 
-<script>window.__site={"salt": "hrFHBvk1JtbLC9/TY4t+8g==", "iter": 600000, "ver": "dcb90f268e70", "check": "UIZjYkgE786jKlHXZlUCD2ya7nEfupJCBFFlj6PzB7lvVeFMwjLrNZrwBRHAB0N1Tb/mDw=="}</script>
+<script>window.__site={"salt": "hrFHBvk1JtbLC9/TY4t+8g==", "iter": 600000, "ver": "dcb90f268e70", "check": "rs9kU4InkURsY2mmxTfqE4Ftmldl4kdeieFIMYjH1ceDheQp//VZZwQViHUTTuc7dQP7lw=="}</script>
 <style>
 #gate { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--bg); }
 #gate form { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 24px; width: min(340px, calc(100% - 32px)); box-sizing: border-box; display: grid; gap: 12px; }
@@ -577,9 +576,11 @@ async function memoList() {
   ul.innerHTML = "<li>불러오는 중…</li>";
   try {
     const items = (await gh("/issues?state=all&per_page=100")).filter((i) => !i.pull_request); // 새 글 먼저
-    items.sort((a, b) => (a.state === b.state ? 0 : a.state === "open" ? -1 : 1)); // 대기 → 처리됨
-    ul.innerHTML = items.map((i) => `<li class="${i.state}"><div class="mh"><b>${esc(i.title)}</b><small>${i.created_at.slice(0, 10)} · ${i.state === "open" ? "대기" : "처리됨"}</small>
-      <button type="button" data-n="${i.number}" data-s="${i.state}">${i.state === "open" ? "처리됨으로" : "다시 열기"}</button></div><p>${esc(i.body ?? "")}</p></li>`).join("") || "<li>아직 없음</li>";
+    // 상태 = 대기(열림) → 읽음(열림 + 라벨 "읽음") → 반영됨(닫힘)
+    const st = (i) => (i.state === "closed" ? 2 : i.labels.some((l) => l.name === "읽음") ? 1 : 0);
+    items.sort((a, b) => st(a) - st(b));
+    ul.innerHTML = items.map((i) => `<li class="${["wait", "read", "done"][st(i)]}"><div class="mh"><b>${esc(i.title)}</b><small>${i.created_at.slice(0, 10)} · ${["대기", "읽음", "반영됨"][st(i)]}</small>
+      <button type="button" data-n="${i.number}" data-st="${st(i)}">${["읽음 표시", "반영됨으로", "다시 열기"][st(i)]}</button></div><p>${esc(i.body ?? "")}</p></li>`).join("") || "<li>아직 없음</li>";
   } catch (err) { ul.innerHTML = `<li>목록을 읽지 못했습니다 (${esc(err.message)}). 이 PC 에서 api.github.com 이 막혔을 수 있습니다</li>`; }
 }
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -824,11 +825,15 @@ function wire() {
     } catch (err) { alert(`올리지 못했습니다: ${err.message}`); }
     b.disabled = false;
   });
-  $("memo-list").addEventListener("click", async (e) => { // 처리됨 ↔ 다시 열기 = 이슈 닫기·열기
+  $("memo-list").addEventListener("click", async (e) => { // 대기 → 읽음 = 라벨 붙이기, 읽음 → 반영됨 = 닫기, 반영됨 → 다시 열기 (라벨 남아 읽음으로)
     const b = e.target.closest("button[data-n]");
     if (!b) return;
     b.disabled = true;
-    try { await gh(`/issues/${b.dataset.n}`, { method: "PATCH", body: JSON.stringify({ state: b.dataset.s === "open" ? "closed" : "open" }) }); }
+    const n = b.dataset.n, s = +b.dataset.st;
+    try {
+      await (s === 0 ? gh(`/issues/${n}/labels`, { method: "POST", body: JSON.stringify({ labels: ["읽음"] }) })
+        : gh(`/issues/${n}`, { method: "PATCH", body: JSON.stringify({ state: s === 1 ? "closed" : "open" }) }));
+    }
     catch (err) { alert(`바꾸지 못했습니다: ${err.message}`); }
     memoList();
   });
@@ -877,8 +882,6 @@ function syncControls(updateRange = true) {
   const yl = (y) => (state.ds !== "cmp" ? y[state.ds] : y.kt === y.kcb ? y.kt : `KT ${y.kt} · KCB ${y.kcb}`);
   $("yr").hidden = !SUM.prev;
   document.querySelectorAll("[data-yr]").forEach((b) => { if (SUM[b.dataset.yr]) b.textContent = yl(SUM[b.dataset.yr].years); });
-  const y = SUM[state.yr].years;
-  $("sub").textContent = `KT ${y.kt} · 구역 ${state.lv === "sg" ? "시군" : `생활권(목표 ${levelOf(state.lv).name})`} · 중심지Ⅰ·Ⅱ 2025`;
   $("list-h").textContent = $("lh-u").textContent = U();
   $("q").placeholder = `${U()} 검색`;
   $("hub-on").checked = state.hub;
