@@ -336,9 +336,10 @@ tfoot td { position: sticky; bottom: 0; background: var(--panel); font-weight: 6
 
   <dialog id="memo-d" aria-labelledby="memo-h">
     <h2 id="memo-h">수정 요청</h2>
-    <p class="sub">이 사이트 비밀번호를 가진 사람만 보고 씁니다. 대기 → 읽음 → 반영됨 순으로 바꿔 주세요</p>
+    <p class="sub">이 사이트 비밀번호를 가진 사람만 보고 씁니다. 대기 → 읽음 → 반영됨 순으로 바꿔 주세요. 메일을 적으면 반영됐을 때 반영 내용이 메일로 갑니다</p>
     <form id="memo-f" class="memo-new">
-      <div><input id="memo-who" placeholder="작성자" aria-label="작성자" required><input id="memo-where" placeholder="생활권·화면" aria-label="생활권·화면"></div>
+      <div><input id="memo-who" placeholder="작성자" aria-label="작성자" required><input id="memo-mail" type="email" placeholder="메일 (반영 알림, 선택)" aria-label="메일"></div>
+      <input id="memo-where" placeholder="생활권·화면" aria-label="생활권·화면">
       <textarea id="memo-txt" rows="3" placeholder="수정할 내용" aria-label="수정할 내용" required></textarea>
       <button type="submit">올리기</button>
     </form>
@@ -358,7 +359,7 @@ tfoot td { position: sticky; bottom: 0; background: var(--panel); font-weight: 6
   </section>
 </div>
 
-<script>window.__site={"salt": "hrFHBvk1JtbLC9/TY4t+8g==", "iter": 600000, "ver": "dcb90f268e70", "check": "rs9kU4InkURsY2mmxTfqE4Ftmldl4kdeieFIMYjH1ceDheQp//VZZwQViHUTTuc7dQP7lw=="}</script>
+<script>window.__site={"salt": "hrFHBvk1JtbLC9/TY4t+8g==", "iter": 600000, "ver": "dcb90f268e70", "check": "f3aun46uZFl9hdm6jQej2y5ObhV0efh+pX1Aa/3GMbMOD4hB+h3W1QLmGbfoJ6NUxk9Zww=="}</script>
 <style>
 #gate { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--bg); }
 #gate form { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 24px; width: min(340px, calc(100% - 32px)); box-sizing: border-box; display: grid; gap: 12px; }
@@ -580,7 +581,7 @@ async function memoList() {
     const st = (i) => (i.state === "closed" ? 2 : i.labels.some((l) => l.name === "읽음") ? 1 : 0);
     items.sort((a, b) => st(a) - st(b));
     ul.innerHTML = items.map((i) => `<li class="${["wait", "read", "done"][st(i)]}"><div class="mh"><b>${esc(i.title)}</b><small>${i.created_at.slice(0, 10)} · ${["대기", "읽음", "반영됨"][st(i)]}</small>
-      <button type="button" data-n="${i.number}" data-st="${st(i)}">${["읽음 표시", "반영됨으로", "다시 열기"][st(i)]}</button></div><p>${esc(i.body ?? "")}</p></li>`).join("") || "<li>아직 없음</li>";
+      <button type="button" data-n="${i.number}" data-st="${st(i)}">${["읽음 표시", "반영됨으로", "다시 열기"][st(i)]}</button></div><p>${esc((i.body ?? "").replace(/\s*<!-- mail: .*? -->/, ""))}</p></li>`).join("") || "<li>아직 없음</li>";
   } catch (err) { ul.innerHTML = `<li>목록을 읽지 못했습니다 (${esc(err.message)}). 이 PC 에서 api.github.com 이 막혔을 수 있습니다</li>`; }
 }
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -811,16 +812,16 @@ function wire() {
     const where = pm() ? projOf(state.proj).properties.name : state.rid ? rname[ridIdx[state.rid]] : state.domAll ? "전국 보기" : "생활권 안 고름";
     const view = state.bm === "dom" ? `우세지도 ${{ io: "유입·유출", ie: "내부·외부", both: "둘 다" }[state.dv]}` : inner() ? "내부이동" : state.dir === "in" ? "유입" : "유출";
     $("memo-where").value = `${where} · ${view} · ${ds}`;
-    try { $("memo-who").value ||= localStorage.getItem("cif-who") ?? ""; } catch {}
+    try { $("memo-who").value ||= localStorage.getItem("cif-who") ?? ""; $("memo-mail").value ||= localStorage.getItem("cif-mail") ?? ""; } catch {}
     $("memo-d").showModal(); memoList();
   });
   $("memo-f").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const who = $("memo-who").value.trim(), b = e.submitter;
-    try { localStorage.setItem("cif-who", who); } catch {}
+    const who = $("memo-who").value.trim(), mail = $("memo-mail").value.trim(), b = e.submitter;
+    try { localStorage.setItem("cif-who", who); localStorage.setItem("cif-mail", mail); } catch {}
     b.disabled = true;
-    try {
-      await gh("/issues", { method: "POST", body: JSON.stringify({ title: `${$("memo-where").value.trim() || "화면 미지정"} — ${who}`, body: $("memo-txt").value }) });
+    try { // 메일은 본문 끝 숨은 주석 — 이슈가 닫히면 memo 저장소 Actions(mail.yml)가 읽어 반영 메일을 보낸다
+      await gh("/issues", { method: "POST", body: JSON.stringify({ title: `${$("memo-where").value.trim() || "화면 미지정"} — ${who}`, body: $("memo-txt").value + (mail ? `\n\n<!-- mail: ${mail} -->` : "") }) });
       $("memo-txt").value = ""; await memoList();
     } catch (err) { alert(`올리지 못했습니다: ${err.message}`); }
     b.disabled = false;
@@ -830,7 +831,10 @@ function wire() {
     if (!b) return;
     b.disabled = true;
     const n = b.dataset.n, s = +b.dataset.st;
+    const done = s === 1 ? prompt("반영한 내용 (요청자에게 메일로 감, 비워도 됨)", "") : "";
+    if (done === null) { b.disabled = false; return; }
     try {
+      if (done.trim()) await gh(`/issues/${n}/comments`, { method: "POST", body: JSON.stringify({ body: done }) });
       await (s === 0 ? gh(`/issues/${n}/labels`, { method: "POST", body: JSON.stringify({ labels: ["읽음"] }) })
         : gh(`/issues/${n}`, { method: "PATCH", body: JSON.stringify({ state: s === 1 ? "closed" : "open" }) }));
     }
